@@ -1,45 +1,46 @@
 ```
 # Dependencies
 node_modules/
-vendor/
-
-# Build outputs
-dist/
-build/
 target/
 
-# Rust/Cargo specific
-Cargo.lock
-**/*.rs.bk
-
 # Tauri specific
-**/tauri-bundler/
-**/generated/
+tauri-admin-panel/src-tauri/target/
+tauri-admin-panel/node_modules/
 
-# Logs
-*.log
+# Rust build artifacts
+**/*.rs.bk
+Cargo.lock
+
+# Temporary files
+*.tmp
+*.swp
+*~
 
 # Environment variables
 .env
 .env.local
 .env.*
 
-# IDE
-.vscode/
-.idea/
-*.swp
-*.swo
-
-# OS
+# OS generated files
 .DS_Store
 Thumbs.db
 
-# Coverage
+# Logs
+*.log
+
+# Coverage reports
 coverage/
 htmlcov/
 .coverage
 
-# Python (if applicable)
+# IDE files
+.vscode/
+.idea/
+*.iml
+*.ipr
+*.iws
+
+# Python related
 __pycache__/
 *.pyc
 *.pyo
@@ -52,14 +53,21 @@ pip-log.txt
 pip-delete-this-directory.txt
 .tox/
 .coverage*
-.nox/
-.pytest_cache/
-.mypy_cache/
+.cache/
+nosetests.xml
+coverage.xml
+*.cover
+*.log
+.git/
 
-# Temporary files
-*.tmp
-*.temp
-*.bak
+# Build outputs
+dist/
+build/
+*.out
+*.exe
+*.dll
+*.so
+*.dylib
 
 # Compressed files
 *.zip

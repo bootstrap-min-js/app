@@ -1,0 +1,16 @@
+{
+  "name": "tauri-admin-panel",
+  "version": "1.0.0",
+  "description": "Admin panel for managing subscriptions",
+  "scripts": {
+    "tauri": "tauri",
+    "dev": "tauri dev",
+    "build": "tauri build"
+  },
+  "dependencies": {
+    "@tauri-apps/api": "^1.5.0"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^1.5.0"
+  }
+}

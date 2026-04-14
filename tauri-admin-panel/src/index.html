@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Subscription Admin Panel</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: white;
+            padding: 20px 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header h1 {
+            color: #667eea;
+            font-size: 28px;
+        }
+
+        .login-form {
+            background: white;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            max-width: 400px;
+            margin: 50px auto;
+        }
+
+        .login-form h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 500;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-success {
+            background: #10b981;
+            color: white;
+        }
+
+        .btn-danger {
+            background: #ef4444;
+            color: white;
+        }
+
+        .btn-warning {
+            background: #f59e0b;
+            color: white;
+        }
+
+        .btn-sm {
+            padding: 8px 16px;
+            font-size: 12px;
+        }
+
+        .dashboard {
+            display: none;
+        }
+
+        .dashboard.active {
+            display: block;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .stat-card h3 {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+
+        .stat-card .value {
+            font-size: 32px;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .controls {
+            background: white;
+            padding: 20px 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .search-box {
+            flex: 1;
+            min-width: 300px;
+        }
+
+        .table-container {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead {
+            background: #667eea;
+            color: white;
+        }
+
+        th, td {
+            padding: 15px;
+            text-align: left;
+        }
+
+        tbody tr {
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        tbody tr:hover {
+            background: #f5f5f5;
+        }
+
+        .status-badge {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .status-active {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .status-inactive {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .status-pending {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-header h2 {
+            color: #667eea;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #666;
+        }
+
+        .actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .error-message {
+            background: #fee2e2;
+            color: #991b1b;
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .success-message {
+            background: #d1fae5;
+            color: #065f46;
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #667eea;
+        }
+
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Login Form -->
+        <div id="loginSection" class="login-form">
+            <h2>Admin Login</h2>
+            <div id="loginError" class="error-message"></div>
+            <form id="loginForm">
+                <div class="form-group">
+                    <label for="username">Username</label>
+                    <input type="text" id="username" required placeholder="Enter username">
+                </div>
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" required placeholder="Enter password">
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%;">Login</button>
+            </form>
+        </div>
+
+        <!-- Dashboard -->
+        <div id="dashboard" class="dashboard">
+            <div class="header">
+                <h1>📊 Subscription Admin Panel</h1>
+                <button onclick="logout()" class="btn btn-danger">Logout</button>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <h3>Total Subscriptions</h3>
+                    <div class="value" id="totalSubs">0</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Active</h3>
+                    <div class="value" id="activeSubs">0</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Inactive</h3>
+                    <div class="value" id="inactiveSubs">0</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Pending</h3>
+                    <div class="value" id="pendingSubs">0</div>
+                </div>
+            </div>
+
+            <div class="controls">
+                <div class="search-box">
+                    <input type="text" id="searchInput" placeholder="Search by MAC, name, or phone..." onkeyup="searchSubscriptions()">
+                </div>
+                <button onclick="showCreateModal()" class="btn btn-primary">+ New Subscription</button>
+                <button onclick="loadSubscriptions()" class="btn btn-warning">Refresh</button>
+            </div>
+
+            <div id="loading" class="loading" style="display: none;">
+                <div class="spinner"></div>
+                <p>Loading subscriptions...</p>
+            </div>
+
+            <div id="successMessage" class="success-message"></div>
+
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>MAC Address</th>
+                            <th>Account Name</th>
+                            <th>Phone</th>
+                            <th>Start Date</th>
+                            <th>End Date</th>
+                            <th>Days</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="subscriptionsTable">
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Create Subscription Modal -->
+    <div id="createModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Create New Subscription</h2>
+                <button onclick="closeModal('createModal')" class="close-btn">&times;</button>
+            </div>
+            <div id="createError" class="error-message"></div>
+            <form id="createForm">
+                <div class="form-group">
+                    <label for="macAddress">MAC Address</label>
+                    <input type="text" id="macAddress" required placeholder="e.g., 00:1A:2B:3C:4D:5E">
+                </div>
+                <div class="form-group">
+                    <label for="accountName">Account Name</label>
+                    <input type="text" id="accountName" required placeholder="Customer name">
+                </div>
+                <div class="form-group">
+                    <label for="phone">Phone Number</label>
+                    <input type="text" id="phone" required placeholder="Customer phone">
+                </div>
+                <div class="form-group">
+                    <label for="durationDays">Duration (Days)</label>
+                    <input type="number" id="durationDays" required min="1" value="30">
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%;">Create Subscription</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Extend Subscription Modal -->
+    <div id="extendModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Extend Subscription</h2>
+                <button onclick="closeModal('extendModal')" class="close-btn">&times;</button>
+            </div>
+            <div id="extendError" class="error-message"></div>
+            <form id="extendForm">
+                <input type="hidden" id="extendId">
+                <div class="form-group">
+                    <label for="extendDays">Additional Days</label>
+                    <input type="number" id="extendDays" required min="1" value="30">
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%;">Extend</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const { invoke } = window.__TAURI__.tauri;
+
+        let isAuthenticated = false;
+
+        // Login
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+
+            try {
+                const result = await invoke('admin_login', {
+                    login: { username, password }
+                });
+                
+                if (result) {
+                    isAuthenticated = true;
+                    document.getElementById('loginSection').style.display = 'none';
+                    document.getElementById('dashboard').classList.add('active');
+                    loadSubscriptions();
+                }
+            } catch (error) {
+                document.getElementById('loginError').textContent = error;
+                document.getElementById('loginError').style.display = 'block';
+            }
+        });
+
+        function logout() {
+            isAuthenticated = false;
+            document.getElementById('loginSection').style.display = 'block';
+            document.getElementById('dashboard').classList.remove('active');
+            document.getElementById('loginForm').reset();
+        }
+
+        // Load subscriptions
+        async function loadSubscriptions() {
+            document.getElementById('loading').style.display = 'block';
+            
+            try {
+                const subscriptions = await invoke('get_all_subscriptions');
+                renderSubscriptions(subscriptions);
+                updateStats(subscriptions);
+            } catch (error) {
+                console.error('Failed to load subscriptions:', error);
+            } finally {
+                document.getElementById('loading').style.display = 'none';
+            }
+        }
+
+        // Search subscriptions
+        async function searchSubscriptions() {
+            const query = document.getElementById('searchInput').value;
+            
+            if (query.length < 2) {
+                loadSubscriptions();
+                return;
+            }
+
+            try {
+                const subscriptions = await invoke('search_subscription', { query });
+                renderSubscriptions(subscriptions);
+            } catch (error) {
+                console.error('Search failed:', error);
+            }
+        }
+
+        // Render table
+        function renderSubscriptions(subscriptions) {
+            const tbody = document.getElementById('subscriptionsTable');
+            tbody.innerHTML = '';
+
+            subscriptions.forEach(sub => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${sub.id.substring(0, 8)}...</td>
+                    <td><code>${sub.mac_address}</code></td>
+                    <td>${sub.account_name}</td>
+                    <td>${sub.phone}</td>
+                    <td>${sub.start_date}</td>
+                    <td>${sub.end_date}</td>
+                    <td>${sub.duration_days}</td>
+                    <td><span class="status-badge status-${sub.status.toLowerCase()}">${sub.status}</span></td>
+                    <td class="actions">
+                        ${sub.status !== 'active' ? `<button onclick="activateSubscription('${sub.id}')" class="btn btn-success btn-sm">Activate</button>` : ''}
+                        ${sub.status === 'active' ? `<button onclick="deactivateSubscription('${sub.id}')" class="btn btn-warning btn-sm">Deactivate</button>` : ''}
+                        <button onclick="showExtendModal('${sub.id}')" class="btn btn-primary btn-sm">Extend</button>
+                        <button onclick="deleteSubscription('${sub.id}')" class="btn btn-danger btn-sm">Delete</button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        // Update stats
+        function updateStats(subscriptions) {
+            document.getElementById('totalSubs').textContent = subscriptions.length;
+            document.getElementById('activeSubs').textContent = subscriptions.filter(s => s.status === 'active').length;
+            document.getElementById('inactiveSubs').textContent = subscriptions.filter(s => s.status === 'inactive').length;
+            document.getElementById('pendingSubs').textContent = subscriptions.filter(s => s.status === 'pending').length;
+        }
+
+        // Create subscription
+        function showCreateModal() {
+            document.getElementById('createModal').classList.add('active');
+        }
+
+        document.getElementById('createForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const request = {
+                mac_address: document.getElementById('macAddress').value,
+                account_name: document.getElementById('accountName').value,
+                phone: document.getElementById('phone').value,
+                duration_days: parseInt(document.getElementById('durationDays').value)
+            };
+
+            try {
+                await invoke('create_subscription_manual', { request });
+                closeModal('createModal');
+                showSuccess('Subscription created successfully!');
+                loadSubscriptions();
+            } catch (error) {
+                document.getElementById('createError').textContent = error;
+                document.getElementById('createError').style.display = 'block';
+            }
+        });
+
+        // Activate subscription
+        async function activateSubscription(id) {
+            try {
+                await invoke('activate_subscription', { subscriptionId: id });
+                showSuccess('Subscription activated!');
+                loadSubscriptions();
+            } catch (error) {
+                alert('Failed to activate: ' + error);
+            }
+        }
+
+        // Deactivate subscription
+        async function deactivateSubscription(id) {
+            try {
+                await invoke('deactivate_subscription', { subscriptionId: id });
+                showSuccess('Subscription deactivated!');
+                loadSubscriptions();
+            } catch (error) {
+                alert('Failed to deactivate: ' + error);
+            }
+        }
+
+        // Extend subscription
+        function showExtendModal(id) {
+            document.getElementById('extendId').value = id;
+            document.getElementById('extendModal').classList.add('active');
+        }
+
+        document.getElementById('extendForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const id = document.getElementById('extendId').value;
+            const days = parseInt(document.getElementById('extendDays').value);
+
+            try {
+                await invoke('extend_subscription', { subscriptionId: id, days });
+                closeModal('extendModal');
+                showSuccess('Subscription extended!');
+                loadSubscriptions();
+            } catch (error) {
+                document.getElementById('extendError').textContent = error;
+                document.getElementById('extendError').style.display = 'block';
+            }
+        });
+
+        // Delete subscription
+        async function deleteSubscription(id) {
+            if (!confirm('Are you sure you want to delete this subscription?')) return;
+
+            try {
+                await invoke('delete_subscription', { subscriptionId: id });
+                showSuccess('Subscription deleted!');
+                loadSubscriptions();
+            } catch (error) {
+                alert('Failed to delete: ' + error);
+            }
+        }
+
+        // Utilities
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+            document.getElementById(modalId.replace('Modal', 'Error')).style.display = 'none';
+        }
+
+        function showSuccess(message) {
+            const el = document.getElementById('successMessage');
+            el.textContent = message;
+            el.style.display = 'block';
+            setTimeout(() => {
+                el.style.display = 'none';
+            }, 3000);
+        }
+
+        // Close modal on outside click
+        window.onclick = function(event) {
+            if (event.target.classList.contains('modal')) {
+                event.target.classList.remove('active');
+            }
+        }
+    </script>
+</body>
+</html>
