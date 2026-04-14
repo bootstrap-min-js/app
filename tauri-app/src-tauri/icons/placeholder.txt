@@ -1,0 +1,9 @@
+Placeholder for icons.
+In a real project, you would need:
+- 32x32.png
+- 128x128.png  
+- 128x128@2x.png
+- icon.icns (for macOS)
+- icon.ico (for Windows)
+
+You can generate these using any image editor or use Tauri's icon generator.
